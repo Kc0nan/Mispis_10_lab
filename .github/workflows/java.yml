@@ -1,0 +1,16 @@
+name: Java checks
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: python3 tools/generate.py
+      - run: bash run.sh --test
+      - run: bash run.sh
+      - run: python3 tools/check_output.py
+      - run: python3 tools/reverse.py

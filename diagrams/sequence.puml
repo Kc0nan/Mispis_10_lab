@@ -1,0 +1,40 @@
+@startuml
+title UC14 — запись студента на курс
+actor Студент as Actor
+participant "app : Main" as M
+participant "university : University" as U
+participant "course : Course" as C
+participant "student : Student" as S
+participant "lecturer : Lecturer" as L
+Actor -> M : команда enroll
+activate M
+M -> M : enrollCourse(studentId, courseId)
+M -> U : enrollStudent(studentId, courseId)
+activate U
+U -> U : findStudent(studentId)
+U -> U : findCourse(courseId)
+alt студент и курс найдены
+  U -> C : enroll(student)
+  activate C
+  alt есть место и записи ещё нет
+    C -> S : attachCourse(this)
+    loop каждый преподаватель курса
+      C -> L : notifyEnrollment(student, this)
+      L --> C : уведомление сохранено
+    end
+    C --> U : запись выполнена
+    U --> M : успешно
+    M --> Actor : запись подтверждена
+  else повторная запись или курс заполнен
+    C --> U : IllegalArgumentException
+    U --> M : исключение
+    M --> Actor : сообщение об ошибке
+  end
+  deactivate C
+else студент или курс не найден
+  U --> M : IllegalArgumentException
+  M --> Actor : сообщение об ошибке
+end
+deactivate U
+deactivate M
+@enduml

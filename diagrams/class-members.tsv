@@ -1,0 +1,144 @@
+C	Employee	abstract	
+F	Employee	-id	String
+F	Employee	-name	String
+F	Employee	-email	String
+M	Employee	#Employee(String, String, String)	
+M	Employee	+getEmail()	String
+M	Employee	+getId()	String
+M	Employee	+getName()	String
+M	Employee	~static requireText(String, String)	String
+C	AdministrativeEmployee		Employee
+M	AdministrativeEmployee	+AdministrativeEmployee(String, String, String)	
+C	ResearchAssociate		Employee
+F	ResearchAssociate	-fieldOfStudy	String
+F	ResearchAssociate	-institutes	Set<Institute>
+M	ResearchAssociate	+ResearchAssociate(String, String, String, String)	
+M	ResearchAssociate	~attach(Institute)	void
+M	ResearchAssociate	+getFieldOfStudy()	String
+M	ResearchAssociate	+getInstitutes()	Set<Institute>
+C	Lecturer		ResearchAssociate
+F	Lecturer	-courses	Set<Course>
+F	Lecturer	-enrollmentNotices	List<String>
+M	Lecturer	+Lecturer(String, String, String, String)	
+M	Lecturer	+getCourses()	Set<Course>
+M	Lecturer	+getEnrollmentNotices()	List<String>
+M	Lecturer	~notifyEnrollment(Student, Course)	void
+M	Lecturer	~teach(Course)	void
+C	Faculty		
+F	Faculty	-name	String
+F	Faculty	-dean	Dean
+F	Faculty	-institutes	Map<String, Institute>
+M	Faculty	+Faculty(String, Employee, Institute)	
+M	Faculty	~addInstitute(Institute)	void
+M	Faculty	~findInstitute(String)	Institute
+M	Faculty	+getDean()	Employee
+M	Faculty	+getDeanRole()	Dean
+M	Faculty	+getInstitutes()	Collection<Institute>
+M	Faculty	+getName()	String
+C	Institute		
+F	Institute	-name	String
+F	Institute	-address	String
+F	Institute	-researchers	Set<ResearchAssociate>
+M	Institute	+Institute(String, String)	
+M	Institute	~attach(ResearchAssociate)	void
+M	Institute	+getAddress()	String
+M	Institute	+getName()	String
+M	Institute	+getResearchers()	Set<ResearchAssociate>
+C	Course		
+F	Course	-id	int
+F	Course	-name	String
+F	Course	-weeklyHours	double
+F	Course	-lecturers	Set<Lecturer>
+F	Course	-students	Set<Student>
+F	Course	-capacity	int
+M	Course	+Course(int, String, double)	
+M	Course	~addLecturer(Lecturer)	void
+M	Course	~enroll(Student)	void
+M	Course	+getCapacity()	int
+M	Course	+getId()	int
+M	Course	+getLecturers()	Set<Lecturer>
+M	Course	+getName()	String
+M	Course	+getStudents()	Set<Student>
+M	Course	+getWeeklyHours()	double
+C	Participation		
+F	Participation	-researcher	ResearchAssociate
+F	Participation	-project	Project
+F	Participation	-hours	int
+M	Participation	+Participation(ResearchAssociate, Project, int)	
+M	Participation	+getHours()	int
+M	Participation	+getProject()	Project
+M	Participation	+getResearcher()	ResearchAssociate
+C	Project		
+F	Project	-name	String
+F	Project	-startsOn	LocalDate
+F	Project	-endsOn	LocalDate
+F	Project	-participations	Map<String, Participation>
+M	Project	+Project(String, LocalDate, LocalDate)	
+M	Project	~allocate(ResearchAssociate, int)	Participation
+M	Project	+getAllocatedHours()	int
+M	Project	+getEndsOn()	LocalDate
+M	Project	+getName()	String
+M	Project	+getParticipations()	Collection<Participation>
+M	Project	+getStartsOn()	LocalDate
+C	University		
+F	University	-name	String
+F	University	-faculties	Map<String, Faculty>
+F	University	-employees	Map<String, Employee>
+F	University	-projects	Map<String, Project>
+F	University	-courses	Map<Integer, Course>
+F	University	-students	Map<String, Student>
+M	University	+University(String)	
+M	University	+addFaculty(String, String, String, String)	void
+M	University	+addInstitute(String, String, String)	void
+M	University	+assignParticipation(String, String, int)	Participation
+M	University	+assignTeaching(int, String)	void
+M	University	+attachResearcher(String, String, String)	void
+M	University	+createCourse(int, String, double, String)	void
+M	University	+createProject(String, LocalDate, LocalDate)	void
+M	University	+enrollStudent(String, int)	void
+M	University	-findCourse(int)	Course
+M	University	-findEmployee(String)	Employee
+M	University	+findFaculty(String)	Faculty
+M	University	-findLecturer(String)	Lecturer
+M	University	-findProject(String)	Project
+M	University	-findResearcher(String)	ResearchAssociate
+M	University	+findStudent(String)	Student
+M	University	+getCourses()	Collection<Course>
+M	University	+getEmployeeCount()	int
+M	University	+getEmployees()	Collection<Employee>
+M	University	+getFaculties()	Collection<Faculty>
+M	University	+getLecturerNotices(String)	List<String>
+M	University	+getName()	String
+M	University	+getProjects()	Collection<Project>
+M	University	+getStudents()	Collection<Student>
+M	University	+registerAdministrator(String, String, String)	void
+M	University	-registerEmployee(Employee)	void
+M	University	+registerLecturer(String, String, String, String, String, String, int, String, double)	void
+M	University	+registerResearcher(String, String, String, String, String, String)	void
+M	University	+registerStudent(String, String)	void
+C	Dean		
+F	Dean	-employee	Employee
+M	Dean	+Dean(Employee)	
+M	Dean	+getEmployee()	Employee
+C	Student		
+F	Student	-id	String
+F	Student	-name	String
+F	Student	-courses	Set<Course>
+M	Student	+Student(String, String)	
+M	Student	~attachCourse(Course)	void
+M	Student	+getCourses()	Set<Course>
+M	Student	+getId()	String
+M	Student	+getName()	String
+C	Main		
+F	Main	-university	University
+M	Main	+Main()	
+M	Main	-assignProject(String[])	void
+M	Main	-console()	void
+M	Main	-enrollCourse(String, int)	void
+M	Main	-execute(String)	void
+M	Main	+static main(String[])	void
+M	Main	-printDirectory()	void
+M	Main	-printFacultyDirectory(String, String)	void
+M	Main	-printHelp()	void
+M	Main	-static requireArgs(String[], int)	void
+M	Main	-seed()	void

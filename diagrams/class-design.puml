@@ -1,0 +1,176 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Первичная модель предметной области
+abstract class Employee {
+  -id : String
+  -name : String
+  -email : String
+  --
+  #Employee(String id, String name, String email)
+  +getId() : String
+  +getName() : String
+  +getEmail() : String
+  ~requireText(String value, String label) : String
+}
+class AdministrativeEmployee {
+  --
+  +AdministrativeEmployee(String id, String name, String email)
+}
+class ResearchAssociate {
+  -fieldOfStudy : String
+  -institutes : Set<Institute>
+  --
+  +ResearchAssociate(String id, String name, String email, String fieldOfStudy)
+  +getFieldOfStudy() : String
+  +getInstitutes() : Set<Institute>
+  ~attach(Institute institute) : void
+}
+class Lecturer {
+  -courses : Set<Course>
+  -enrollmentNotices : List<String>
+  --
+  +Lecturer(String id, String name, String email, String fieldOfStudy)
+  +getCourses() : Set<Course>
+  ~teach(Course course) : void
+  ~notifyEnrollment(Student student, Course course) : void
+  +getEnrollmentNotices() : List<String>
+}
+class Faculty {
+  -name : String
+  -dean : Dean
+  -institutes : Map<String, Institute>
+  --
+  +Faculty(String name, Employee dean, Institute firstInstitute)
+  +getName() : String
+  +getDean() : Employee
+  +getInstitutes() : Collection<Institute>
+  ~addInstitute(Institute institute) : void
+  ~findInstitute(String name) : Institute
+  +getDeanRole() : Dean
+}
+class Institute {
+  -name : String
+  -address : String
+  -researchers : Set<ResearchAssociate>
+  --
+  +Institute(String name, String address)
+  +getName() : String
+  +getAddress() : String
+  +getResearchers() : Set<ResearchAssociate>
+  ~attach(ResearchAssociate researcher) : void
+}
+class Course {
+  -id : int
+  -name : String
+  -weeklyHours : double
+  -lecturers : Set<Lecturer>
+  -students : Set<Student>
+  -capacity : int
+  --
+  +Course(int id, String name, double weeklyHours)
+  +getId() : int
+  +getName() : String
+  +getWeeklyHours() : double
+  +getLecturers() : Set<Lecturer>
+  ~addLecturer(Lecturer lecturer) : void
+  +getCapacity() : int
+  +getStudents() : Set<Student>
+  ~enroll(Student student) : void
+}
+class Participation {
+  -researcher : ResearchAssociate
+  -project : Project
+  -hours : int
+  --
+  +Participation(ResearchAssociate researcher, Project project, int hours)
+  +getResearcher() : ResearchAssociate
+  +getProject() : Project
+  +getHours() : int
+}
+class Project {
+  -name : String
+  -startsOn : LocalDate
+  -endsOn : LocalDate
+  -participations : Map<String, Participation>
+  --
+  +Project(String name, LocalDate startsOn, LocalDate endsOn)
+  +getName() : String
+  +getStartsOn() : LocalDate
+  +getEndsOn() : LocalDate
+  +getParticipations() : Collection<Participation>
+  +getAllocatedHours() : int
+  ~allocate(ResearchAssociate researcher, int hours) : Participation
+}
+class University {
+  -name : String
+  -faculties : Map<String, Faculty>
+  -employees : Map<String, Employee>
+  -projects : Map<String, Project>
+  -courses : Map<Integer, Course>
+  -students : Map<String, Student>
+  --
+  +University(String name)
+  +getName() : String
+  +getEmployeeCount() : int
+  +getEmployees() : Collection<Employee>
+  +getFaculties() : Collection<Faculty>
+  +getProjects() : Collection<Project>
+  +getCourses() : Collection<Course>
+  +registerAdministrator(String id, String name, String email) : void
+  +addFaculty(String name, String deanId, String instituteName, String address) : void
+  +addInstitute(String facultyName, String name, String address) : void
+  +registerResearcher(String id, String name, String email, String field, String facultyName, String instituteName) : void
+  +registerLecturer(String id, String name, String email, String field, String facultyName, String instituteName, int courseId, String courseName, double weeklyHours) : void
+  +attachResearcher(String id, String facultyName, String instituteName) : void
+  +createProject(String name, LocalDate start, LocalDate end) : void
+  +assignParticipation(String employeeId, String projectName, int hours) : Participation
+  +createCourse(int id, String name, double weeklyHours, String lecturerId) : void
+  +assignTeaching(int courseId, String lecturerId) : void
+  -registerEmployee(Employee employee) : void
+  -findEmployee(String id) : Employee
+  -findResearcher(String id) : ResearchAssociate
+  -findLecturer(String id) : Lecturer
+  +findFaculty(String name) : Faculty
+  -findProject(String name) : Project
+  -findCourse(int id) : Course
+  +registerStudent(String id, String name) : void
+  +findStudent(String id) : Student
+  +getStudents() : Collection<Student>
+  +enrollStudent(String studentId, int courseId) : void
+  +getLecturerNotices(String lecturerId) : List<String>
+}
+class Dean {
+  -employee : Employee
+  --
+  +Dean(Employee employee)
+  +getEmployee() : Employee
+}
+class Student {
+  -id : String
+  -name : String
+  -courses : Set<Course>
+  --
+  +Student(String id, String name)
+  +getId() : String
+  +getName() : String
+  +getCourses() : Set<Course>
+  ~attachCourse(Course course) : void
+}
+Employee <|-- AdministrativeEmployee
+Employee <|-- ResearchAssociate
+ResearchAssociate <|-- Lecturer
+University "1" *-- "0..*" Faculty : faculties
+University "1" o-- "0..*" Employee : employees
+University "1" *-- "0..*" Project : projects
+University "1" *-- "0..*" Course : courses
+Faculty "1" *-- "1..*" Institute : institutes
+Institute "1..*" -- "0..*" ResearchAssociate : researchers
+Lecturer "1..*" -- "1..*" Course : courses
+Project "1" *-- "0..*" Participation : participations
+Participation "0..*" -- "1" ResearchAssociate : researcher
+Faculty "1" *-- "1" Dean : dean
+Dean "0..1" -- "1" Employee : employee
+University "1" o-- "0..*" Student : students
+Course "0..*" -- "0..30" Student : students
+@enduml

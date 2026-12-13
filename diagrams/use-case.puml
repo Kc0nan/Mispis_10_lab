@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+actor Администратор as Admin
+actor "Научный сотрудник" as Researcher
+actor Преподаватель as Lecturer
+actor Студент as Student
+rectangle "Университетская информационная система" {
+  usecase "Зарегистрировать сотрудника" as UC1
+  usecase "Создать факультет" as UC2
+  usecase "Добавить кафедру" as UC3
+  usecase "Прикрепить сотрудника к кафедре" as UC4
+  usecase "Зарегистрировать студента" as UC5
+  usecase "Просмотреть справочник" as UC6
+  usecase "Создать проект" as UC7
+  usecase "Назначить участие в проекте" as UC8
+  usecase "Просмотреть проекты" as UC9
+  usecase "Создать курс" as UC10
+  usecase "Назначить преподавателя на курс" as UC11
+  usecase "Просмотреть уведомления" as UC12
+  usecase "Просмотреть доступные курсы" as UC13
+  usecase "Записаться на курс" as UC14
+}
+Admin -- UC1
+Admin -- UC2
+Admin -- UC3
+Admin -- UC4
+Admin -- UC5
+Admin -- UC6
+Researcher -- UC7
+Researcher -- UC8
+Researcher -- UC9
+Lecturer -- UC10
+Lecturer -- UC11
+Lecturer -- UC12
+Student -- UC13
+Student -- UC14
+@enduml

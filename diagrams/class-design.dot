@@ -1,0 +1,35 @@
+digraph UML {
+graph [bgcolor="white", rankdir=TB, pad=.3, nodesep=.55, ranksep=.9, splines=polyline, fontname="DejaVu Sans", fontsize=20, labelloc=t, label="Первичная модель предметной области"];
+node [shape=plain,fontname="DejaVu Sans"];
+edge [fontname="DejaVu Sans",fontsize=10,color="#475569",fontcolor="#334155",arrowsize=.8];
+Employee [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe">&lt;&lt;abstract&gt;&gt;<BR/><B>Employee</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-id: String</TD></TR><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-email: String</TD></TR></TABLE>>];
+AdministrativeEmployee [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>AdministrativeEmployee</B></TD></TR><HR/><TR><TD> </TD></TR></TABLE>>];
+AdministrativeEmployee -> Employee [arrowhead=empty,constraint=false];
+ResearchAssociate [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>ResearchAssociate</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-fieldOfStudy: String</TD></TR><TR><TD ALIGN="LEFT">-institutes: Set&lt;Institute&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~attach(…)</TD></TR></TABLE>>];
+ResearchAssociate -> Employee [arrowhead=empty,constraint=false];
+Lecturer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Lecturer</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-courses: Set&lt;Course&gt;</TD></TR><TR><TD ALIGN="LEFT">-enrollmentNotices: List&lt;String&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~teach(…)</TD></TR><TR><TD ALIGN="LEFT">~notifyEnrollment(…)</TD></TR></TABLE>>];
+Lecturer -> ResearchAssociate [arrowhead=empty,constraint=false];
+Faculty [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Faculty</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-dean: Dean</TD></TR><TR><TD ALIGN="LEFT">-institutes: Map&lt;String, Institute&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~addInstitute(…)</TD></TR></TABLE>>];
+Institute [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Institute</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-address: String</TD></TR><TR><TD ALIGN="LEFT">-researchers: Set&lt;ResearchAssociate&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~attach(…)</TD></TR></TABLE>>];
+Course [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Course</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-id: int</TD></TR><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-weeklyHours: double</TD></TR><TR><TD ALIGN="LEFT">-lecturers: Set&lt;Lecturer&gt;</TD></TR><TR><TD ALIGN="LEFT">-students: Set&lt;Student&gt;</TD></TR><TR><TD ALIGN="LEFT">-capacity: int</TD></TR><HR/><TR><TD ALIGN="LEFT">~addLecturer(…)</TD></TR><TR><TD ALIGN="LEFT">~enroll(…)</TD></TR></TABLE>>];
+Participation [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Participation</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-researcher: ResearchAssociate</TD></TR><TR><TD ALIGN="LEFT">-project: Project</TD></TR><TR><TD ALIGN="LEFT">-hours: int</TD></TR></TABLE>>];
+Project [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Project</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-startsOn: LocalDate</TD></TR><TR><TD ALIGN="LEFT">-endsOn: LocalDate</TD></TR><TR><TD ALIGN="LEFT">-participations: Map&lt;String, Participation&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~allocate(…)</TD></TR></TABLE>>];
+University [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>University</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-faculties: Map&lt;String, Faculty&gt;</TD></TR><TR><TD ALIGN="LEFT">-employees: Map&lt;String, Employee&gt;</TD></TR><TR><TD ALIGN="LEFT">-projects: Map&lt;String, Project&gt;</TD></TR><TR><TD ALIGN="LEFT">-courses: Map&lt;Integer, Course&gt;</TD></TR><TR><TD ALIGN="LEFT">-students: Map&lt;String, Student&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">+registerAdministrator(…)</TD></TR><TR><TD ALIGN="LEFT">+addFaculty(…)</TD></TR><TR><TD ALIGN="LEFT">+addInstitute(…)</TD></TR><TR><TD ALIGN="LEFT">+registerResearcher(…)</TD></TR><TR><TD ALIGN="LEFT">+registerLecturer(…)</TD></TR><TR><TD ALIGN="LEFT">+attachResearcher(…)</TD></TR><TR><TD ALIGN="LEFT">+createProject(…)</TD></TR><TR><TD ALIGN="LEFT">+assignParticipation(…)</TD></TR><TR><TD ALIGN="LEFT">+createCourse(…)</TD></TR><TR><TD ALIGN="LEFT">+assignTeaching(…)</TD></TR><TR><TD ALIGN="LEFT">+registerStudent(…)</TD></TR><TR><TD ALIGN="LEFT">+enrollStudent(…)</TD></TR></TABLE>>];
+Dean [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Dean</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-employee: Employee</TD></TR></TABLE>>];
+Student [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="5" COLOR="#64748b"><TR><TD BGCOLOR="#dbeafe"><B>Student</B></TD></TR><HR/><TR><TD ALIGN="LEFT">-id: String</TD></TR><TR><TD ALIGN="LEFT">-name: String</TD></TR><TR><TD ALIGN="LEFT">-courses: Set&lt;Course&gt;</TD></TR><HR/><TR><TD ALIGN="LEFT">~attachCourse(…)</TD></TR></TABLE>>];
+University -> Faculty [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="faculties"];
+University -> Employee [dir=both,arrowtail=odiamond,arrowhead=none,taillabel="1",headlabel="0..*",label="employees"];
+University -> Project [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="projects"];
+University -> Course [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="courses"];
+Faculty -> Institute [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="1..*",label="institutes"];
+Institute -> ResearchAssociate [dir=none,taillabel="1..*",headlabel="0..*",label="researchers"];
+Lecturer -> Course [dir=none,taillabel="1..*",headlabel="1..*",label="courses"];
+Project -> Participation [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="0..*",label="participations"];
+Participation -> ResearchAssociate [dir=none,taillabel="0..*",headlabel="1",label="researcher"];
+Faculty -> Dean [dir=both,arrowtail=diamond,arrowhead=none,taillabel="1",headlabel="1",label="dean"];
+Dean -> Employee [dir=none,taillabel="0..1",headlabel="1",label="employee"];
+University -> Student [dir=both,arrowtail=odiamond,arrowhead=none,taillabel="1",headlabel="0..*",label="students"];
+Course -> Student [dir=none,taillabel="0..*",headlabel="0..30",label="students"];
+{rank=same; Faculty; Project; Course;}
+{rank=same; AdministrativeEmployee; ResearchAssociate;}
+}

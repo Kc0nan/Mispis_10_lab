@@ -1,0 +1,192 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+title Диаграмма классов — обратный инжиниринг
+abstract class Employee {
+  -id : String
+  -name : String
+  -email : String
+  --
+  #Employee(String, String, String)
+  +getEmail() : String
+  +getId() : String
+  +getName() : String
+  ~static requireText(String, String) : String
+}
+class AdministrativeEmployee {
+  --
+  +AdministrativeEmployee(String, String, String)
+}
+class ResearchAssociate {
+  -fieldOfStudy : String
+  -institutes : Set<Institute>
+  --
+  +ResearchAssociate(String, String, String, String)
+  ~attach(Institute) : void
+  +getFieldOfStudy() : String
+  +getInstitutes() : Set<Institute>
+}
+class Lecturer {
+  -courses : Set<Course>
+  -enrollmentNotices : List<String>
+  --
+  +Lecturer(String, String, String, String)
+  +getCourses() : Set<Course>
+  +getEnrollmentNotices() : List<String>
+  ~notifyEnrollment(Student, Course) : void
+  ~teach(Course) : void
+}
+class Faculty {
+  -name : String
+  -dean : Dean
+  -institutes : Map<String, Institute>
+  --
+  +Faculty(String, Employee, Institute)
+  ~addInstitute(Institute) : void
+  ~findInstitute(String) : Institute
+  +getDean() : Employee
+  +getDeanRole() : Dean
+  +getInstitutes() : Collection<Institute>
+  +getName() : String
+}
+class Institute {
+  -name : String
+  -address : String
+  -researchers : Set<ResearchAssociate>
+  --
+  +Institute(String, String)
+  ~attach(ResearchAssociate) : void
+  +getAddress() : String
+  +getName() : String
+  +getResearchers() : Set<ResearchAssociate>
+}
+class Course {
+  -id : int
+  -name : String
+  -weeklyHours : double
+  -lecturers : Set<Lecturer>
+  -students : Set<Student>
+  -capacity : int
+  --
+  +Course(int, String, double)
+  ~addLecturer(Lecturer) : void
+  ~enroll(Student) : void
+  +getCapacity() : int
+  +getId() : int
+  +getLecturers() : Set<Lecturer>
+  +getName() : String
+  +getStudents() : Set<Student>
+  +getWeeklyHours() : double
+}
+class Participation {
+  -researcher : ResearchAssociate
+  -project : Project
+  -hours : int
+  --
+  +Participation(ResearchAssociate, Project, int)
+  +getHours() : int
+  +getProject() : Project
+  +getResearcher() : ResearchAssociate
+}
+class Project {
+  -name : String
+  -startsOn : LocalDate
+  -endsOn : LocalDate
+  -participations : Map<String, Participation>
+  --
+  +Project(String, LocalDate, LocalDate)
+  ~allocate(ResearchAssociate, int) : Participation
+  +getAllocatedHours() : int
+  +getEndsOn() : LocalDate
+  +getName() : String
+  +getParticipations() : Collection<Participation>
+  +getStartsOn() : LocalDate
+}
+class University {
+  -name : String
+  -faculties : Map<String, Faculty>
+  -employees : Map<String, Employee>
+  -projects : Map<String, Project>
+  -courses : Map<Integer, Course>
+  -students : Map<String, Student>
+  --
+  +University(String)
+  +addFaculty(String, String, String, String) : void
+  +addInstitute(String, String, String) : void
+  +assignParticipation(String, String, int) : Participation
+  +assignTeaching(int, String) : void
+  +attachResearcher(String, String, String) : void
+  +createCourse(int, String, double, String) : void
+  +createProject(String, LocalDate, LocalDate) : void
+  +enrollStudent(String, int) : void
+  -findCourse(int) : Course
+  -findEmployee(String) : Employee
+  +findFaculty(String) : Faculty
+  -findLecturer(String) : Lecturer
+  -findProject(String) : Project
+  -findResearcher(String) : ResearchAssociate
+  +findStudent(String) : Student
+  +getCourses() : Collection<Course>
+  +getEmployeeCount() : int
+  +getEmployees() : Collection<Employee>
+  +getFaculties() : Collection<Faculty>
+  +getLecturerNotices(String) : List<String>
+  +getName() : String
+  +getProjects() : Collection<Project>
+  +getStudents() : Collection<Student>
+  +registerAdministrator(String, String, String) : void
+  -registerEmployee(Employee) : void
+  +registerLecturer(String, String, String, String, String, String, int, String, double) : void
+  +registerResearcher(String, String, String, String, String, String) : void
+  +registerStudent(String, String) : void
+}
+class Dean {
+  -employee : Employee
+  --
+  +Dean(Employee)
+  +getEmployee() : Employee
+}
+class Student {
+  -id : String
+  -name : String
+  -courses : Set<Course>
+  --
+  +Student(String, String)
+  ~attachCourse(Course) : void
+  +getCourses() : Set<Course>
+  +getId() : String
+  +getName() : String
+}
+class Main {
+  -university : University
+  --
+  +Main()
+  -assignProject(String[]) : void
+  -console() : void
+  -enrollCourse(String, int) : void
+  -execute(String) : void
+  +static main(String[]) : void
+  -printDirectory() : void
+  -printFacultyDirectory(String, String) : void
+  -printHelp() : void
+  -static requireArgs(String[], int) : void
+  -seed() : void
+}
+Employee <|-- AdministrativeEmployee
+Employee <|-- ResearchAssociate
+ResearchAssociate <|-- Lecturer
+University "1" *-- "0..*" Faculty : faculties
+University "1" o-- "0..*" Employee : employees
+University "1" *-- "0..*" Project : projects
+University "1" *-- "0..*" Course : courses
+Faculty "1" *-- "1..*" Institute : institutes
+Institute "1..*" -- "0..*" ResearchAssociate : researchers
+Lecturer "1..*" -- "1..*" Course : courses
+Project "1" *-- "0..*" Participation : participations
+Participation "0..*" -- "1" ResearchAssociate : researcher
+Main "1" -- "1" University : university
+Faculty "1" *-- "1" Dean : dean
+Dean "0..1" -- "1" Employee : employee
+University "1" o-- "0..*" Student : students
+Course "0..*" -- "0..30" Student : students
+@enduml
